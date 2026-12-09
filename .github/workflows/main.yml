@@ -40,6 +40,7 @@ jobs:
         with:
           name: INGENIERIA-RM-WINDOWS
           path: windows-src/INGENIERIA_RM_Electron/dist/*.exe
+          if-no-files-found: error
 
   android:
     name: Crear aplicacion Android
@@ -55,11 +56,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Preparar Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Instalar herramientas Android
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extraer proyecto
         run: unzip INGENIERIA_RM_18_0_ANDROID_PROYECTO.zip -d android-src
@@ -78,4 +79,5 @@ jobs:
         with:
           name: INGENIERIA-RM-ANDROID
           path: android-src/INGENIERIA_RM_Android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
           
