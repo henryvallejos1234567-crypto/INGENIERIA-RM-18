@@ -1,0 +1,81 @@
+
+name: Compilar INGENIERIA RM 18.0
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.zip'
+      - '.github/workflows/**'
+
+jobs:
+  windows:
+    name: Crear instalador Windows
+    runs-on: windows-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Extraer proyecto
+        shell: pwsh
+        run: |
+          Expand-Archive INGENIERIA_RM_18_0_WINDOWS_PROYECTO.zip -DestinationPath windows-src
+
+      - name: Instalar dependencias
+        working-directory: windows-src/INGENIERIA_RM_Electron
+        run: npm install
+
+      - name: Compilar EXE
+        working-directory: windows-src/INGENIERIA_RM_Electron
+        run: npm run dist
+
+      - name: Guardar instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: INGENIERIA-RM-WINDOWS
+          path: windows-src/INGENIERIA_RM_Electron/dist/*.exe
+
+  android:
+    name: Crear aplicacion Android
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar herramientas Android
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extraer proyecto
+        run: unzip INGENIERIA_RM_18_0_ANDROID_PROYECTO.zip -d android-src
+
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Compilar APK
+        working-directory: android-src/INGENIERIA_RM_Android
+        run: gradle --no-daemon assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: INGENIERIA-RM-ANDROID
+          path: android-src/INGENIERIA_RM_Android/app/build/outputs/apk/debug/app-debug.apk
+          
